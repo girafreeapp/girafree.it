@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Nuova password – Girafree</title>
+<meta name="theme-color" content="#f59e0b">
+<link rel="icon" href="/img/icona-verde.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/stile.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="/">gira<span>free</span></a></div></header>
+
+<main class="wrap">
+  <div class="box" id="form-box">
+    <img id="gira" src="/img/gira-pensierosa.svg" alt="Gira">
+    <h1 id="titolo">Scegli la nuova password</h1>
+    <form id="form" novalidate>
+      <p>Scrivi la nuova password del tuo account Girafree. Almeno 8 caratteri: meglio se lunga e un po' strana.</p>
+      <label for="p1">Nuova password</label>
+      <input type="password" id="p1" autocomplete="new-password" minlength="8" required>
+      <label for="p2">Scrivila di nuovo</label>
+      <input type="password" id="p2" autocomplete="new-password" minlength="8" required>
+      <label class="mostra"><input type="checkbox" id="mostra"> Mostra la password</label>
+      <button class="go" id="invia" type="submit">Salva la nuova password</button>
+    </form>
+    <div id="msg" class="msg" role="status" hidden></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var SUPABASE = 'https://tjulnwvwnrheghtntccc.supabase.co';
+  var KEY = 'sb_publishable_CspCA5IOBcHufFfMJh--OA_gM9DHjpX';
+
+  // Leggo il link e lo tolgo subito dalla barra degli indirizzi.
+  var q = new URLSearchParams(location.search);
+  var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var tokenHash = q.get('token_hash');
+  var type = q.get('type') || 'recovery';
+  var accessToken = h.get('access_token'); // vecchio formato del link
+  var linkError = q.get('error_description') || h.get('error_description');
+  if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+
+  var form = document.getElementById('form');
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('invia');
+  var p1 = document.getElementById('p1');
+  var p2 = document.getElementById('p2');
+  var gira = document.getElementById('gira');
+  var titolo = document.getElementById('titolo');
+
+  function show(text, ok) {
+    msg.hidden = false;
+    msg.className = 'msg ' + (ok ? 'ok' : 'err');
+    msg.textContent = text;
+  }
+  var NUOVO_LINK = 'Apri l\u2019app Girafree, tocca \u201cAccedi\u201d e poi \u201cPassword dimenticata\u201d: ti mandiamo un link nuovo.';
+  function linkMorto() {
+    form.hidden = true;
+    gira.src = '/img/gira-imbarazzata.svg';
+    titolo.textContent = 'Questo link non funziona pi\u00f9';
+    show('Il link vale un\u2019ora e si usa una volta sola. ' + NUOVO_LINK, false);
+  }
+
+  if (linkError || (!tokenHash && !accessToken)) { linkMorto(); return; }
+
+  document.getElementById('mostra').addEventListener('change', function (e) {
+    p1.type = p2.type = e.target.checked ? 'text' : 'password';
+  });
+
+  function api(path, method, body, token) {
+    var headers = { 'apikey': KEY, 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return fetch(SUPABASE + '/auth/v1' + path, {
+      method: method, headers: headers, body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, data: j }; });
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    msg.hidden = true;
+    if (p1.value.length < 8) { show('La password deve avere almeno 8 caratteri.'); return; }
+    if (p1.value !== p2.value) { show('Le due password non sono uguali. Riprova.'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Un attimo\u2026';
+
+    // Il link si "consuma" solo qui, quando tocchi il tasto: cos\u00ec i controlli
+    // automatici delle email non lo bruciano aprendo la pagina.
+    var step = accessToken
+      ? Promise.resolve(accessToken)
+      : api('/verify', 'POST', { type: type, token_hash: tokenHash }).then(function (r) {
+          if (!r.ok || !r.data.access_token) throw { morto: true };
+          accessToken = r.data.access_token; // se la password viene rifiutata, riprovi senza un link nuovo
+          tokenHash = null;
+          return accessToken;
+        });
+
+    step.then(function (tok) {
+      return api('/user', 'PUT', { password: p1.value }, tok).then(function (r) {
+        if (r.ok) return tok;
+        var code = r.data.error_code || r.data.code || '';
+        if (code === 'same_password') throw { testo: '\u00c8 uguale a quella di prima: scegline una diversa.' };
+        if (code === 'weak_password') throw { testo: 'Questa password \u00e8 troppo facile da indovinare: scegline una pi\u00f9 lunga.' };
+        if (r.status === 401 || r.status === 403) throw { morto: true };
+        throw { testo: 'Qualcosa non ha funzionato. Riprova tra poco.' };
+      });
+    }).then(function (tok) {
+      // Chiudo solo la sessione di questa pagina, non quella dell'app.
+      api('/logout?scope=local', 'POST', null, tok).catch(function () {});
+      form.hidden = true;
+      gira.src = '/img/gira-festa.svg';
+      titolo.textContent = 'Fatto!';
+      show('La tua password \u00e8 cambiata. Torna nell\u2019app Girafree e accedi con la password nuova.', true);
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = 'Salva la nuova password';
+      if (err && err.morto) { linkMorto(); return; }
+      show((err && err.testo) || 'Non riesco a collegarmi. Controlla la connessione e riprova.');
+    });
+  });
+})();
+</script>
+</body>
+</html>
