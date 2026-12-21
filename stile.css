@@ -65,3 +65,7 @@ button.go:disabled{opacity:.6}
  .split img{margin:0 auto;width:120px}
  .colori{text-align:left}
 }
+
+.social-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+.soc{display:inline-flex;align-items:center;gap:10px;background:var(--cacao);color:var(--crema);text-decoration:none;font-weight:700;border-radius:999px;padding:12px 20px}
+.soc svg{width:24px;height:24px}
