@@ -11,8 +11,9 @@ a{color:var(--sciarpa)}
 .wrap{max-width:980px;margin:0 auto;padding:0 20px}
 header.top{padding:18px 0}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{font-size:30px;letter-spacing:-.5px;text-decoration:none;color:var(--cacao)}
-.logo span{color:var(--sciarpa)}
+/* logo ufficiale come immagine: il testo resta nella pagina per lettori di schermo e motori di ricerca */
+.logo{display:block;width:150px;height:50px;background:url(/img/logo-girafree.svg) left center/contain no-repeat;overflow:hidden;text-indent:-999px;white-space:nowrap;text-decoration:none}
+footer .logo{width:135px;height:45px;background-image:url(/img/logo-girafree-scuro.svg)}
 .pill{display:inline-block;background:var(--cacao);color:var(--crema);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;text-decoration:none}
 .hero{position:relative;overflow:hidden;padding:24px 0 0}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:24px}
