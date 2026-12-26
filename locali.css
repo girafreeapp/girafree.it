@@ -8,3 +8,4 @@
 .btns .b{display:inline-block;background:#f59e0b;color:#fff;border-radius:999px;padding:10px 18px;margin:0 8px 8px 0;text-decoration:none;font-weight:700}
 .small{font-size:13px;opacity:.75}.app{margin-top:24px;background:#fff4dc;border-radius:16px;padding:16px}
 .cities{list-style:none;padding:0;columns:2}.cities li{padding:4px 0}.cities span{opacity:.6;font-size:13px}
+.q{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 16px;border:2px solid #eadcc2;border-radius:14px;margin:6px 0 14px;background:#fff}

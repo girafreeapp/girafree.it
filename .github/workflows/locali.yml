@@ -1,0 +1,25 @@
+# Andrea 26/12/2026: le pagine dei locali e delle città si aggiornano da sole ogni notte.
+name: Aggiorna pagine locali
+on:
+  schedule:
+    - cron: '30 4 * * *'   # 5:30 ora italiana (dopo la ricerca notturna)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  genera:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --prefix tools
+      - run: node tools/genera-locali.mjs .
+        env:
+          SUPABASE_URL: https://tjulnwvwnrheghtntccc.supabase.co
+          SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      - run: |
+          git config user.name "girafree-bot"
+          git config user.email "girafree-bot@users.noreply.github.com"
+          git add -A l locali og sitemap.xml
+          git diff --cached --quiet || (git commit -m "Pagine locali aggiornate $(date +%F)" && git push)

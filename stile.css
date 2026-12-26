@@ -70,3 +70,6 @@ button.go:disabled{opacity:.6}
 .social-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
 .soc{display:inline-flex;align-items:center;gap:10px;background:var(--cacao);color:var(--crema);text-decoration:none;font-weight:700;border-radius:999px;padding:12px 20px}
 .soc svg{width:24px;height:24px}
+.trova{margin-top:22px;max-width:420px}.trova label{display:block;font-weight:700;margin-bottom:8px}
+.trova div{display:flex;gap:8px}.trova input{flex:1;min-width:0;font:inherit;font-size:17px;padding:12px 16px;border:0;border-radius:14px;background:#fff}
+.trova button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;background:#2e9e5b;color:#fff}
