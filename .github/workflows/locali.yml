@@ -17,7 +17,7 @@ jobs:
       - run: node tools/genera-locali.mjs .
         env:
           SUPABASE_URL: https://tjulnwvwnrheghtntccc.supabase.co
-          SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_KEY: sb_publishable_CspCA5IOBcHufFfMJh--OA_gM9DHjpX   # chiave publishable, pubblica per natura (è già in nuova-password/)
       - run: |
           git config user.name "girafree-bot"
           git config user.email "girafree-bot@users.noreply.github.com"
