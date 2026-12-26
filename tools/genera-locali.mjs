@@ -48,7 +48,7 @@ const head = (title, desc, url, robots = '', og = 'https://girafree.it/img/condi
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${robots}
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${og}">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:locale" content="it_IT">
-<link rel="canonical" href="${url}"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="stylesheet" href="/stile.css?v=5"><link rel="stylesheet" href="/locali.css?v=1">
+<link rel="canonical" href="${url}"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="stylesheet" href="/stile.css?v=6"><link rel="stylesheet" href="/locali.css?v=1">
 </head><body><header class="top"><div class="wrap"><a class="logo" href="/">gira<span>free</span></a><a class="pill" href="/locali/">Tutte le città</a></div></header><main class="loc wrap">`;
 const foot = `</main><footer><div class="wrap"><div class="logo" style="font-size:26px;color:var(--crema)">gira<span>free</span></div>
 <div>Ogni locale è stato controllato sul suo sito ufficiale nella data indicata: le cose cambiano, chiedi sempre conferma al locale prima di ordinare.</div>

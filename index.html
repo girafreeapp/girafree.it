@@ -16,7 +16,7 @@
 <link rel="icon" href="/img/icona-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preload" href="/font/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/stile.css?v=5">
+<link rel="stylesheet" href="/stile.css?v=6">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Girafree","url":"https://girafree.it/","logo":"https://girafree.it/img/icona-512.png","sameAs":["https://www.instagram.com/girafreeapp/","https://www.tiktok.com/@girafreeapp","https://www.threads.com/@girafreeapp","https://www.facebook.com/share/1Ro4khP7tN/"]}</script>
 </head>
 <body>
@@ -103,6 +103,24 @@
     </div>
   </div>
 </section>
+<section class="band attesa" id="avvisami">
+  <div class="wrap center">
+    <h2>Ti avvisiamo quando esce</h2>
+    <p>Lascia la tua email: ti scriviamo una sola volta, il giorno in cui Girafree arriva su App Store e Google Play.</p>
+    <form id="attesa" novalidate>
+      <input id="at-email" type="email" required placeholder="La tua email" autocomplete="email" aria-label="La tua email">
+      <input id="at-citta" type="text" placeholder="La tua città (facoltativa)" autocomplete="address-level2" aria-label="La tua città, facoltativa">
+      <label class="ok"><input id="at-ok" type="checkbox" required><span>Voglio ricevere l’avviso del lancio. Ho letto la <a href="/privacy/">privacy</a> (Lista d’attesa sul sito): la mia email serve solo a questo e posso farla cancellare quando voglio.</span></label>
+      <button type="submit">Avvisami</button>
+      <p id="at-msg" role="status"></p>
+    </form>
+  </div>
+</section>
+<script>document.getElementById('attesa').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('at-msg'),em=document.getElementById('at-email').value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){m.textContent='Controlla l’email: sembra scritta male.';return;}
+if(!document.getElementById('at-ok').checked){m.textContent='Spunta la casella per darci il permesso di scriverti.';return;}
+m.textContent='Un attimo…';try{const r=await fetch('https://tjulnwvwnrheghtntccc.supabase.co/rest/v1/rpc/join_waitlist',{method:'POST',headers:{'apikey':'sb_publishable_CspCA5IOBcHufFfMJh--OA_gM9DHjpX','Authorization':'Bearer sb_publishable_CspCA5IOBcHufFfMJh--OA_gM9DHjpX','Content-Type':'application/json'},body:JSON.stringify({q_email:em,q_city:document.getElementById('at-citta').value})});
+if(!r.ok)throw 0;e.target.reset();m.textContent='Fatto! Gira ti scrive appena l’app è pronta.';}catch(_){m.textContent='Non ci sono riuscita, riprova tra poco.';}});</script>
 <section class="white social" id="social">
   <div class="wrap center">
     <h2>Segui Gira sui social</h2>
