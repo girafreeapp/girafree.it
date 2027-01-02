@@ -32,6 +32,8 @@ li{margin-bottom:8px}
 <div id="personale" hidden>
 <label for="nome">Nome e cognome</label>
 <input id="nome" autocomplete="name">
+<label for="ruolo">Ruolo</label>
+<input id="ruolo" value="Fondatore di Girafree" autocomplete="off">
 <label for="indirizzo">Indirizzo email</label>
 <input id="indirizzo" type="email" autocomplete="off" autocapitalize="none" placeholder="nome@girafree.it">
 </div>
@@ -57,7 +59,8 @@ function disegna() {
   $('personale').hidden = !mia;
   const frase = 'L’app della giraffa celiaca';
   const nome = mia ? esc($('nome').value.trim() || 'Nome e cognome') : c === 'info' ? frase : 'Girafree Ristoranti';
-  const sotto = c === 'info' ? '' : frase + '<br>';
+  const ruolo = mia ? esc($('ruolo').value.trim()) : '';
+  const sotto = c === 'info' ? '' : (ruolo ? ruolo + '<br>' : '') + frase + '<br>';
   const mail = mia ? esc($('indirizzo').value.trim() || 'nome@girafree.it') : c + '@girafree.it';
   $('firma').innerHTML = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-bottom:3px solid #f59e0b;font-family:Helvetica,Arial,sans-serif;"><tr>
 <td valign="bottom" style="padding:0 12px 0 0;"><img src="https://girafree.it/img/firma-gira.png" width="104" height="124" alt="Girafree, con Gira che fa l’occhiolino" style="display:block;border:0;width:104px;height:124px;"></td>
@@ -75,7 +78,7 @@ $('copia').onclick = () => {
   $('esito').textContent = ok ? 'Copiata! Ora incollala nella firma di Mail.' : 'La firma è selezionata, tienila premuta e tocca Copia.';
   if (ok) s.removeAllRanges();
 };
-['casella', 'nome', 'indirizzo'].forEach(i => $(i).addEventListener('input', disegna));
+['casella', 'nome', 'ruolo', 'indirizzo'].forEach(i => $(i).addEventListener('input', disegna));
 disegna();
 </script>
 </body>
