@@ -112,7 +112,7 @@ function sfondo(nome) {
   const com = h('textarea', { id: `${nome}-com`, maxLength: 500, rows: 3, placeholder: 'Per esempio, un tramonto nella savana con due acacie' });
   const box = h('div', { class: 'campo', hidden: true }, h('label', { for: `${nome}-com` }, 'Come vorresti lo sfondo?'), com, h('p', { class: 'conta' }, 'Gira lo disegna, quindi niente foto vere.'));
   let scelto = null;
-  const b = FONDI.map(([k, t]) => h('button', { type: 'button', class: `fondo ${k}`, 'aria-pressed': 'false', onclick: () => {
+  const b = FONDI.map(([k, t]) => h('button', { type: 'button', class: `fondo f-${k}`, 'aria-pressed': 'false', onclick: () => {
     scelto = scelto === k ? null : k; b.forEach((x, i) => x.setAttribute('aria-pressed', String(FONDI[i][0] === scelto))); box.hidden = scelto !== 'mio'; if (scelto === 'mio') com.focus();
   } }, h('span', { 'aria-hidden': 'true' }), t));
   return { el: h('div', {}, h('div', { class: 'campo', role: 'group', 'aria-label': 'Sfondo' }, h('p', { class: 'etichetta' }, 'Sfondo'), h('div', { class: 'fondi' }, b), h('p', { class: 'conta' }, 'Se non scegli, ci pensa Gira.')), box),

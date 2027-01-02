@@ -64,11 +64,11 @@ h1+.nota2{margin-top:12px}
 h1+.riquadro{margin-top:14px}
 @media(max-width:480px){#schede{gap:6px}#schede button{font-size:15px;padding:8px 4px;white-space:nowrap}#schede button:nth-child(3){flex:1.15}}
 .etichetta{font-weight:700;margin:0 0 6px}
-.fondi{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
-.fondo{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 8px;border:2px solid #e6d6bb;border-radius:14px;background:#fff;font:inherit;font-size:16px;color:var(--cacao);cursor:pointer}
+.fondi{display:flex;flex-wrap:wrap;gap:8px}
+.fondo{flex:1 1 auto;justify-content:center;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px 6px 8px;border:2px solid #e6d6bb;border-radius:14px;background:#fff;font:inherit;font-size:16px;color:var(--cacao);cursor:pointer}
 .fondo span{flex:0 0 30px;height:30px;border-radius:9px;border:1px solid rgba(43,26,7,.2)}
-.fondo.savana span{background:var(--savana)}.fondo.crema span{background:var(--crema)}.fondo.verde span{background:var(--sciarpa)}
-.fondo.mio span{background:linear-gradient(135deg,var(--savana) 0 33%,var(--crema) 33% 66%,var(--sciarpa) 66%)}
+.fondo.f-savana span{background:var(--savana)}.fondo.f-crema span{background:var(--crema)}.fondo.f-verde span{background:var(--sciarpa)}
+.fondo.f-mio span{background:linear-gradient(135deg,var(--savana) 0 33%,var(--crema) 33% 66%,var(--sciarpa) 66%)}
 .fondo[aria-pressed=true]{border-color:var(--cacao);box-shadow:inset 0 0 0 1px var(--cacao);font-weight:700}
 .suggerito{margin:14px 0 18px}
 .idea{margin:14px 0 0;max-width:640px}.idea p{margin:0 0 12px}.idea small{color:#1f7a44;font-weight:700}
