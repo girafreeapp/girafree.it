@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Firma email di Girafree</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<style>
+body{margin:0;padding:24px 18px 60px;background:#fff7e8;color:#2b1a07;font:17px/1.5 -apple-system,Helvetica,Arial,sans-serif}
+main{max-width:480px;margin:auto}
+h1{font-size:25px;line-height:1.2;margin:0 0 18px}
+h2{font-size:19px;margin:28px 0 8px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+select,input{width:100%;box-sizing:border-box;padding:12px;font:inherit;color:inherit;background:#fff;border:1px solid #d9c6a3;border-radius:12px}
+.foglio{background:#fff;border-radius:16px;padding:18px 14px;margin:20px 0 14px;overflow-x:auto}
+button{width:100%;padding:15px;font:inherit;font-weight:700;color:#fff;background:#238049;border:0;border-radius:999px}
+#esito{min-height:1.5em;margin:10px 0 0;text-align:center}
+li{margin-bottom:8px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Firma per le email di Girafree</h1>
+<label for="casella">Per quale casella?</label>
+<select id="casella">
+<option value="info">info@girafree.it</option>
+<option value="ristoranti">ristoranti@girafree.it</option>
+<option value="persona">La mia casella personale</option>
+</select>
+<div id="personale" hidden>
+<label for="nome">Nome e cognome</label>
+<input id="nome" autocomplete="name">
+<label for="indirizzo">Indirizzo email</label>
+<input id="indirizzo" type="email" autocomplete="off" autocapitalize="none" placeholder="nome@girafree.it">
+</div>
+<div class="foglio"><div id="firma"></div></div>
+<button id="copia" type="button">Copia la firma</button>
+<p id="esito" role="status"></p>
+<h2>Come metterla su iPhone</h2>
+<ol>
+<li>Tocca “Copia la firma” qui sopra.</li>
+<li>Apri Impostazioni, poi App, Mail e Firma.</li>
+<li>Scegli “Per account”, così ogni casella ha la sua.</li>
+<li>Nel riquadro della casella cancella quello che c’è, tieni premuto e tocca Incolla.</li>
+<li>Se colori o immagine spariscono, scuoti il telefono e tocca Annulla.</li>
+<li>Mandati un’email di prova e guarda se Gira ti saluta.</li>
+</ol>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link = (url, testo) => `<a href="${url}" style="color:#288a50;text-decoration:none;">${testo}</a>`;
+function disegna() {
+  const c = $('casella').value, mia = c === 'persona';
+  $('personale').hidden = !mia;
+  const nome = mia ? esc($('nome').value.trim() || 'Nome e cognome') : c === 'info' ? 'Girafree' : 'Girafree Ristoranti';
+  const sotto = mia ? 'Girafree' : c === 'info' ? 'L’app per mangiare senza glutine' : 'Per i locali e le attività';
+  const mail = mia ? esc($('indirizzo').value.trim() || 'nome@girafree.it') : c + '@girafree.it';
+  $('firma').innerHTML = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;"><tr>
+<td valign="middle" style="padding:0 12px 0 0;"><img src="https://girafree.it/img/gira-saluta.png" width="84" height="98" alt="Gira saluta" style="display:block;border:0;width:84px;height:98px;"></td>
+<td valign="middle" style="padding:2px 0 2px 12px;border-left:2px solid #f59e0b;font-size:13px;line-height:19px;">
+<b style="font-size:16px;line-height:21px;">${nome}</b><br>${sotto}<br>${link('mailto:' + mail, mail)}<br>${link('https://girafree.it', 'girafree.it')}<br>${link('https://www.instagram.com/girafreeapp/', 'Instagram')} · ${link('https://www.tiktok.com/@girafreeapp', 'TikTok')} · ${link('https://www.facebook.com/share/1Ro4khP7tN/', 'Facebook')}<br><i>Gira libero, mangia sereno.</i></td></tr></table>`;
+  $('esito').textContent = '';
+}
+// Copia dalla selezione, come farebbe una persona a mano: così restano immagine e colori.
+$('copia').onclick = () => {
+  if ($('casella').value === 'persona' && !($('nome').value.trim() && $('indirizzo').value.trim())) { $('esito').textContent = 'Prima scrivi nome e indirizzo.'; return; }
+  const s = getSelection(), r = document.createRange();
+  r.selectNode($('firma').firstElementChild);
+  s.removeAllRanges(); s.addRange(r);
+  const ok = document.execCommand('copy');
+  $('esito').textContent = ok ? 'Copiata! Ora incollala nella firma di Mail.' : 'La firma è selezionata, tienila premuta e tocca Copia.';
+  if (ok) s.removeAllRanges();
+};
+['casella', 'nome', 'indirizzo'].forEach(i => $(i).addEventListener('input', disegna));
+disegna();
+</script>
+</body>
+</html>
