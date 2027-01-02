@@ -63,3 +63,25 @@ label{margin-top:0}
 h1+.nota2{margin-top:12px}
 h1+.riquadro{margin-top:14px}
 @media(max-width:480px){#schede{gap:6px}#schede button{font-size:15px;padding:8px 4px;white-space:nowrap}#schede button:nth-child(3){flex:1.15}}
+.etichetta{font-weight:700;margin:0 0 6px}
+.fondi{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.fondo{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 8px;border:2px solid #e6d6bb;border-radius:14px;background:#fff;font:inherit;font-size:16px;color:var(--cacao);cursor:pointer}
+.fondo span{flex:0 0 30px;height:30px;border-radius:9px;border:1px solid rgba(43,26,7,.2)}
+.fondo.savana span{background:var(--savana)}.fondo.crema span{background:var(--crema)}.fondo.verde span{background:var(--sciarpa)}
+.fondo.mio span{background:linear-gradient(135deg,var(--savana) 0 33%,var(--crema) 33% 66%,var(--sciarpa) 66%)}
+.fondo[aria-pressed=true]{border-color:var(--cacao);box-shadow:inset 0 0 0 1px var(--cacao);font-weight:700}
+.suggerito{margin:14px 0 18px}
+.idea{margin:14px 0 0;max-width:640px}.idea p{margin:0 0 12px}.idea small{color:#1f7a44;font-weight:700}
+.idea h2{margin-top:2px}
+.ordine{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:640px}
+.ordine li{display:flex;align-items:center;gap:4px;background:#fff;border-radius:18px;padding:8px}
+.ordine li.su-mano{box-shadow:0 8px 22px rgba(43,26,7,.25);position:relative;z-index:2}
+.ordine.salva{opacity:.6}
+.presa{flex:0 0 40px;height:72px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#6b5843;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ordine .apri{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ordine img{width:66px;height:82px;object-fit:cover;border-radius:10px;flex:none}
+.ordine b,.ordine small{display:block;line-height:1.3}.ordine small{color:#6b5843;font-size:14px;margin-top:3px}
+.ordine .apri>span{min-width:0;overflow-wrap:anywhere}
+.frecce{display:flex;flex-direction:column;gap:4px}
+.frecce button{width:44px;height:42px;border-radius:12px;border:2px solid #e6d6bb;background:#fff;font:inherit;font-weight:700;font-size:19px;color:var(--cacao);cursor:pointer}
+.frecce button:disabled{opacity:.3;cursor:default}

@@ -20,7 +20,7 @@ const data = (s) => new Date(s).toLocaleString('it-IT', { weekday: 'short', day:
 
 // ---------- Collegamento ----------
 const ERR = { limite_giornaliero: 'Per oggi le 10 richieste a Gira sono finite. Domani si riparte.', post_chiuso: 'Questo post è già uscito o sta uscendo.', manca_immagine: 'Prima serve un’immagine.', manca_testo: 'Prima scrivi il testo del post.',
-  data_non_valida: 'Scegli un giorno e un’ora che devono ancora venire.', non_consentito: 'Questo account non può farlo.', valore_non_valido: 'Il codice incollato non sembra completo.', immagini_non_valide: 'Non riesco a leggere queste immagini.' };
+  data_non_valida: 'Scegli un giorno e un’ora che devono ancora venire.', ordine_cambiato: 'Nel frattempo i programmati sono cambiati. Riprova adesso.', non_consentito: 'Questo account non può farlo.', valore_non_valido: 'Il codice incollato non sembra completo.', immagini_non_valide: 'Non riesco a leggere queste immagini.' };
 function spiega(e) {
   const m = String(e?.message || e);
   if (m.startsWith('manca_collegamento_')) return `${NOMI[m.slice(19)] || 'Un social'} non è ancora collegato. Ci pensa Andrea da “Collegamenti”.`;
@@ -106,20 +106,87 @@ function griglia(l, vuoto) {
     h('div', { class: 'foto' }, copertina(p) ? h('img', { src: ind(copertina(p)), alt: '', loading: 'lazy' }) : gira('pensierosa', 'vuota')),
     h('div', { class: 'dati' }, h('b', {}, p.titolo), h('small', { class: p.stato === 'errore' ? 'male' : '' }, stato(p)))))));
 }
+// ---------- Sfondo ----------
+const FONDI = [['savana', 'Savana'], ['crema', 'Crema'], ['verde', 'Verde'], ['mio', 'Personalizzato']];
+function sfondo(nome) {
+  const com = h('textarea', { id: `${nome}-com`, maxLength: 500, rows: 3, placeholder: 'Per esempio, un tramonto nella savana con due acacie' });
+  const box = h('div', { class: 'campo', hidden: true }, h('label', { for: `${nome}-com` }, 'Come vorresti lo sfondo?'), com, h('p', { class: 'conta' }, 'Gira lo disegna, quindi niente foto vere.'));
+  let scelto = null;
+  const b = FONDI.map(([k, t]) => h('button', { type: 'button', class: `fondo ${k}`, 'aria-pressed': 'false', onclick: () => {
+    scelto = scelto === k ? null : k; b.forEach((x, i) => x.setAttribute('aria-pressed', String(FONDI[i][0] === scelto))); box.hidden = scelto !== 'mio'; if (scelto === 'mio') com.focus();
+  } }, h('span', { 'aria-hidden': 'true' }), t));
+  return { el: h('div', {}, h('div', { class: 'campo', role: 'group', 'aria-label': 'Sfondo' }, h('p', { class: 'etichetta' }, 'Sfondo'), h('div', { class: 'fondi' }, b), h('p', { class: 'conta' }, 'Se non scegli, ci pensa Gira.')), box),
+    testo() { if (!scelto) return ''; if (scelto !== 'mio') return `Sfondo ${scelto}.`; if (!com.value.trim()) { com.focus(); throw new Error('Descrivi come vorresti lo sfondo.'); } return `Sfondo personalizzato, ${com.value.trim()}`; },
+    usato: () => !!scelto || !!com.value };
+}
+const unisci = (...t) => t.map((x) => x.trim()).filter(Boolean).join('\n\n');
+let inScrittura = () => false;
+
+// ---------- Post suggerito ----------
+const TEMI = { celiachia: 'Celiachia', novita: 'Novità', app: 'Dall’app' };
+function suggerito(usa) {
+  const box = h('div', { 'aria-live': 'polite' });
+  const chiedi = async () => {
+    const i = await rpc('social_idea');
+    if (!i) { box.replaceChildren(h('p', { class: 'nota2' }, coll.claude ? 'Gira sta cercando idee nuove. Riprova tra qualche minuto.' : 'Le idee sono finite. Gira ne cerca altre appena Andrea finisce il collegamento.')); return; }
+    box.replaceChildren(h('div', { class: 'riquadro idea' }, h('small', {}, TEMI[i.tema]), h('h2', {}, i.titolo), h('p', {}, i.idea), i.fonte && h('p', {}, h('a', { href: i.fonte, target: '_blank', rel: 'noopener noreferrer' }, 'Leggi la fonte')),
+      h('div', { class: 'fila' }, tasto('Usa questa idea', 'si', async () => { usa(i); box.replaceChildren(); }), tasto('Un’altra idea', 'no', chiedi))));
+  };
+  return h('div', { class: 'suggerito' }, tasto('Suggeriscimi un post', 'no', chiedi), box);
+}
 function pagNuovo() {
-  const titolo = h('input', { type: 'text', id: 'titolo', maxLength: 120 }), idea = h('textarea', { id: 'idea', maxLength: 3000, rows: 5 });
+  const sf = sfondo('nuovo'); let presa = null;
+  const titolo = h('input', { type: 'text', id: 'titolo', maxLength: 120 }), idea = h('textarea', { id: 'idea', maxLength: 2400, rows: 5 });
   const crea = async () => { if (!titolo.value.trim()) { titolo.focus(); throw new Error('Dai un nome al post, serve solo a voi per ritrovarlo.'); } return (await rest('social_post', 'POST', { titolo: titolo.value.trim() }))[0].id; };
   const form = h('div', { class: 'riquadro' },
     h('div', { class: 'campo' }, h('label', { for: 'titolo' }, 'Nome del post'), titolo),
-    h('div', { class: 'campo' }, h('label', { for: 'idea' }, 'La tua idea'), idea, h('p', { class: 'conta' }, 'Racconta a Gira cosa deve dire il post e che tono vuoi. Lei prepara immagine e testo.')),
+    h('div', { class: 'campo' }, h('label', { for: 'idea' }, 'La tua idea'), idea, h('p', { class: 'conta' }, 'Racconta a Gira cosa deve dire il post e che tono vuoi. Lei prepara immagine e testo.')), sf.el,
     h('div', { class: 'fila' }, tasto('Fallo preparare a Gira', 'si', async () => {
       if (!idea.value.trim()) { idea.focus(); throw new Error('Scrivi la tua idea, anche in due parole.'); }
+      const testo = unisci(idea.value, presa?.fonte && idea.value.includes(presa.idea.slice(0, 40)) ? `Fonte ${presa.fonte}` : '', sf.testo());
       if (!(await rpc('social_rimaste'))) throw new Error('limite_giornaliero');
-      const id = await crea(); await rpc('social_chiedi', { q_post: id, q_testo: idea.value.trim() }); location.hash = `post/${id}`;
+      const id = await crea(); await rpc('social_chiedi', { q_post: id, q_testo: testo }); if (presa) await rpc('social_idea_usata', { q_id: presa.id }).catch(() => {}); location.hash = `post/${id}`;
     }), tasto('Ho già l’immagine', 'no', async () => { location.hash = `post/${await crea()}`; })));
-  return [h('h1', {}, 'Nuovo post'), claudeSpento(), form, h('h2', {}, 'In lavorazione'), griglia(posts.filter((p) => ['bozza', 'errore'].includes(p.stato)), 'Nessun post in lavorazione.')];
+  inScrittura = () => titolo.value || idea.value || sf.usato() || document.querySelector('.idea');
+  const sug = suggerito((i) => { presa = i; titolo.value = i.titolo; idea.value = i.idea; titolo.scrollIntoView({ block: 'center' }); avviso('Idea copiata qui sotto. Cambiala come vuoi.'); });
+  return [h('h1', {}, 'Nuovo post'), claudeSpento(), sug, form, h('h2', {}, 'In lavorazione'), griglia(posts.filter((p) => ['bozza', 'errore'].includes(p.stato)), 'Nessun post in lavorazione.')];
 }
 const claudeSpento = () => (coll.claude ? null : h('p', { class: 'nota2' }, 'Gira non riceve ancora le richieste da sola. Puoi scriverle lo stesso, le legge appena Andrea finisce il collegamento.'));
+
+// ---------- Programmati, con l'ordine da cambiare ----------
+let trascina = null;
+function programmati() {
+  const l = posts.filter((p) => ['programmato', 'in_uscita'].includes(p.stato)).sort((a, b) => new Date(a.esce_at) - new Date(b.esce_at) || (a.id < b.id ? -1 : 1));
+  if (!l.length) return h('p', { class: 'sotto' }, 'Nessun post programmato.');
+  const mobile = (p) => p.stato === 'programmato' && new Date(p.esce_at) > Date.now() + 12e4, ore = l.filter(mobile).map((p) => p.esce_at), ol = h('ol', { class: 'ordine' });
+  const ids = () => [...ol.querySelectorAll('li[data-id]')].map((x) => x.dataset.id), prima = l.filter(mobile).map((p) => p.id);
+  const orari = () => ol.querySelectorAll('li[data-id]').forEach((li, i, t) => { li.querySelector('small').textContent = data(ore[i]); li.querySelector('.su').disabled = i === 0; li.querySelector('.giu').disabled = i === t.length - 1; });
+  const salva = async () => {
+    const nuovo = ids(); if (nuovo.join() === prima.join()) return;
+    ol.classList.add('salva'); try { await rpc('social_riordina', { q_ids: nuovo }); prima.splice(0, prima.length, ...nuovo); const t = {}; nuovo.forEach((id, i) => { t[id] = ore[i]; }); posts.forEach((p) => { if (t[p.id]) p.esce_at = t[p.id]; }); avviso('Ordine cambiato.'); }
+    catch (e) { await vai(); throw e; } finally { ol.classList.remove('salva'); }
+  };
+  const sposta = (li, su) => async () => { const v = su ? li.previousElementSibling : li.nextElementSibling; if (!v?.dataset.id) return; if (su) v.before(li); else v.after(li); orari(); const b = li.querySelector(su ? '.su' : '.giu'); (b.disabled ? li.querySelector(su ? '.giu' : '.su') : b).focus(); await salva(); };
+  const occupato = (f) => async () => { if (ol.classList.contains('salva')) return; try { await f(); } catch (e) { avviso(spiega(e), true); } };
+  for (const p of l) {
+    const apri = h('button', { type: 'button', class: 'apri', onclick: () => { location.hash = `post/${p.id}`; } }, copertina(p) ? h('img', { src: ind(copertina(p)), alt: '', draggable: false }) : null, h('span', {}, h('b', {}, p.titolo), h('small', {}, p.stato === 'in_uscita' ? 'Sta uscendo adesso' : data(p.esce_at))));
+    if (!mobile(p) || ore.length < 2) { ol.append(h('li', {}, apri)); continue; }
+    const li = h('li', { 'data-id': p.id }), presa = h('span', { class: 'presa', title: 'Trascina per spostare', 'aria-hidden': 'true' }, '⠿');
+    li.append(presa, apri, h('span', { class: 'frecce' }, h('button', { type: 'button', class: 'su', 'aria-label': `Sposta prima ${p.titolo}`, onclick: occupato(sposta(li, true)) }, '↑'), h('button', { type: 'button', class: 'giu', 'aria-label': `Sposta dopo ${p.titolo}`, onclick: occupato(sposta(li, false)) }, '↓')));
+    presa.addEventListener('pointerdown', (e) => { if (ol.classList.contains('salva') || trascina || e.button) return; e.preventDefault(); trascina = li; li.classList.add('su-mano'); presa.setPointerCapture(e.pointerId); });
+    presa.addEventListener('pointermove', (e) => {
+      if (trascina !== li) return; if (e.clientY < 80) scrollBy(0, -12); else if (e.clientY > innerHeight - 80) scrollBy(0, 12);
+      const passa = [], dietro = [];
+      // si spostano gli altri e mai quello in mano, altrimenti il telefono perde il dito
+      for (const x of [...ol.querySelectorAll('li[data-id]')]) { if (x === li) continue; const r = x.getBoundingClientRect(), meta = r.top + r.height / 2, dopo = li.compareDocumentPosition(x) & 4; if (dopo && e.clientY > meta) passa.push(x); else if (!dopo && e.clientY < meta) dietro.push(x); }
+      if (passa.length) li.before(...passa); if (dietro.length) li.after(...dietro);
+      orari();
+    });
+    const fine = occupato(async () => { if (trascina !== li) return; trascina = null; li.classList.remove('su-mano'); await salva(); });
+    presa.addEventListener('pointerup', fine); presa.addEventListener('pointercancel', fine); ol.append(li);
+  }
+  if (ore.length > 1) orari(); return ol;
+}
 
 // ---------- Un post ----------
 function editor(p, messaggi, rimaste) {
@@ -159,11 +226,12 @@ function editor(p, messaggi, rimaste) {
   if (!modificabile) { dx.append(h('div', { class: 'riquadro' }, h('h2', {}, 'Testo del post'), h('p', { class: 'testo-fisso' }, p.testo))); return [testa(p), h('div', { class: 'editor' }, sx, dx)]; }
 
   // richieste a Gira
-  const ric = h('textarea', { id: 'ric', maxLength: 3000, placeholder: 'Per esempio, fai il titolo più grande e cambia la faccia di Gira' });
+  const sf = sfondo('mod'), ric = h('textarea', { id: 'ric', maxLength: 2400, placeholder: 'Per esempio, fai il titolo più grande e cambia la faccia di Gira' });
   dx.append(h('div', { class: 'riquadro' }, h('h2', {}, 'Chiedi a Gira una modifica'), claudeSpento(),
     messaggi.length ? h('ul', { class: 'chat' }, messaggi.map((m) => h('li', { class: m.da }, m.testo, m.stato !== 'fatto' && h('small', {}, m.stato === 'in_attesa' ? 'Inviata' : 'Gira ci sta lavorando')))) : null,
-    h('label', { for: 'ric' }, 'Cosa vuoi cambiare?'), ric, h('p', { class: 'conta' }, `Scrivi tutte le modifiche in un messaggio solo. Oggi ne restano ${rimaste}.`),
-    h('div', { class: 'fila' }, tasto('Invia a Gira', 'si', async () => { await salvaTesto(); if (!ric.value.trim()) { ric.focus(); throw new Error('Scrivi prima cosa vuoi cambiare.'); } await rpc('social_chiedi', { q_post: p.id, q_testo: ric.value.trim() }); ric.value = ''; await ricarica('Inviata a Gira.'); }))));
+    h('div', { class: 'campo' }, h('label', { for: 'ric' }, 'Cosa vuoi cambiare?'), ric), sf.el, h('p', { class: 'conta' }, `Scrivi tutte le modifiche in un messaggio solo. Oggi ne restano ${rimaste}.`),
+    h('div', { class: 'fila' }, tasto('Invia a Gira', 'si', async () => { await salvaTesto(); const t = unisci(ric.value, sf.testo()); if (!t) { ric.focus(); throw new Error('Scrivi cosa vuoi cambiare o scegli uno sfondo.'); } await rpc('social_chiedi', { q_post: p.id, q_testo: t }); ric.value = ''; await ricarica('Inviata a Gira.'); }))));
+  inScrittura = () => sf.usato();
   const ch = dx.querySelector('.chat'); if (ch) setTimeout(() => { ch.scrollTop = ch.scrollHeight; });
 
   // testo e canali
@@ -235,7 +303,7 @@ async function vai(silenzioso) {
       const [m, r] = await Promise.all([rest(`social_messaggi?post_id=eq.${id}&order=id`), rpc('social_rimaste'), firma(p.social_versioni.flatMap((v) => v.slides.flatMap((s) => Object.values(s))))]); if (g !== giro) return;
       attesa = lavora(p) || p.stato === 'in_uscita' || (p.stato === 'programmato' && new Date(p.esce_at) < Date.now() + 6e4); attivo = { pubblicato: 'storico', in_uscita: 'programmati', programmato: 'programmati' }[p.stato] || 'nuovo';
       const impronta = JSON.stringify([p.id, p.stato, p.versione, p.esce_at, p.testo, p.canali, p.errore, p.risultati, m.map((x) => [x.id, x.stato])]);
-      if (!(silenzioso && aperto === impronta)) {
+      if (!(silenzioso && (aperto === impronta || ($('ric') && inScrittura())))) {
         // chi sta scrivendo non perde quello che ha scritto
         const tieni = silenzioso ? ['ric', 'testo', 'quando'].map((k) => $(k) && $(k).value !== $(k).dataset.era && [k, $(k).value, document.activeElement === $(k)]).filter(Boolean) : [];
         dentro = editor(p, m, r); aperto = impronta; main.replaceChildren(...dentro);
@@ -245,9 +313,9 @@ async function vai(silenzioso) {
     } else {
       aperto = null; attesa = posts.some(lavora) || posts.some((p) => p.stato === 'in_uscita');
       if (dove === 'storico') dentro = [h('h1', {}, 'Storico'), h('p', { class: 'sotto' }, 'I post già usciti, dal più recente.'), griglia(posts.filter((p) => p.stato === 'pubblicato'), 'Ancora nessun post uscito.')];
-      else if (dove === 'programmati') dentro = [h('h1', {}, 'Programmati'), h('p', { class: 'sotto' }, 'Escono da soli all’ora scelta.'), griglia(posts.filter((p) => ['programmato', 'in_uscita'].includes(p.stato)).reverse(), 'Nessun post programmato.')];
+      else if (dove === 'programmati') dentro = silenzioso && trascina ? null : [h('h1', {}, 'Programmati'), h('p', { class: 'sotto' }, 'Escono da soli all’ora scelta. Sposta un post per cambiare l’ordine, i giorni restano gli stessi.'), programmati()];
       else if (dove === 'collegamenti' && io.titolare) { if (silenzioso) return; dentro = pagCollegamenti(); }
-      else { attivo = 'nuovo'; if (silenzioso && ($('titolo')?.value || $('idea')?.value)) dentro = null; else dentro = pagNuovo(); }
+      else { attivo = 'nuovo'; if (silenzioso && $('titolo') && inScrittura()) dentro = null; else dentro = pagNuovo(); }
       if (dentro) main.replaceChildren(...dentro.flat().filter(Boolean));
     }
     $('schede').hidden = false; $('schede').replaceChildren(...SCHEDE.map(([k, t]) => h('button', { type: 'button', 'aria-current': attivo === k ? 'page' : null, onclick: () => { if (location.hash === `#${k}`) vai(); else location.hash = k; } }, t)));
