@@ -55,13 +55,14 @@ const link = (url, testo) => `<a href="${url}" style="color:#288a50;text-decorat
 function disegna() {
   const c = $('casella').value, mia = c === 'persona';
   $('personale').hidden = !mia;
-  const nome = mia ? esc($('nome').value.trim() || 'Nome e cognome') : c === 'info' ? 'Girafree' : 'Girafree Ristoranti';
-  const sotto = mia ? 'Girafree' : c === 'info' ? 'L’app per chi è celiaco' : 'Per i locali e le attività';
+  const frase = 'L’app della giraffa celiaca';
+  const nome = mia ? esc($('nome').value.trim() || 'Nome e cognome') : c === 'info' ? frase : 'Girafree Ristoranti';
+  const sotto = c === 'info' ? '' : frase + '<br>';
   const mail = mia ? esc($('indirizzo').value.trim() || 'nome@girafree.it') : c + '@girafree.it';
-  $('firma').innerHTML = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;"><tr>
-<td valign="middle" style="padding:0 12px 0 0;"><img src="https://girafree.it/img/gira-busta.png" width="88" height="112" alt="Gira esce da una busta" style="display:block;border:0;width:88px;height:112px;"></td>
-<td valign="middle" style="padding:2px 0 2px 12px;border-left:2px solid #f59e0b;font-size:13px;line-height:19px;">
-<b style="font-size:16px;line-height:21px;">${nome}</b><br>${sotto}<br>${link('mailto:' + mail, mail)}<br>${link('https://girafree.it', 'girafree.it')}<br>${link('https://www.instagram.com/girafreeapp/', 'Instagram')} · ${link('https://www.tiktok.com/@girafreeapp', 'TikTok')} · ${link('https://www.facebook.com/share/1Ro4khP7tN/', 'Facebook')}<br><i>Gira libero, mangia senza glutine.</i></td></tr></table>`;
+  $('firma').innerHTML = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-bottom:3px solid #f59e0b;font-family:Helvetica,Arial,sans-serif;"><tr>
+<td valign="bottom" style="padding:0 12px 0 0;"><img src="https://girafree.it/img/firma-gira.png" width="104" height="124" alt="Girafree, con Gira che fa l’occhiolino" style="display:block;border:0;width:104px;height:124px;"></td>
+<td valign="middle" style="padding:2px 0 6px 4px;font-size:13px;line-height:19px;">
+<b style="font-size:15px;line-height:21px;">${nome}</b><br>${sotto}${link('mailto:' + mail, mail)}<br>${link('https://girafree.it', 'girafree.it')}<br>${link('https://www.instagram.com/girafreeapp/', 'Instagram')} · ${link('https://www.tiktok.com/@girafreeapp', 'TikTok')} · ${link('https://www.facebook.com/share/1Ro4khP7tN/', 'Facebook')}<br><i>Gira libero, mangia senza glutine.</i></td></tr></table>`;
   $('esito').textContent = '';
 }
 // Copia dalla selezione, come farebbe una persona a mano: così restano immagine e colori.
