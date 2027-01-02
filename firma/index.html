@@ -44,7 +44,7 @@ li{margin-bottom:8px}
 <li>Apri Impostazioni, poi App, Mail e Firma.</li>
 <li>Scegli “Per account”, così ogni casella ha la sua.</li>
 <li>Nel riquadro della casella cancella quello che c’è, tieni premuto e tocca Incolla.</li>
-<li>Se colori o immagine spariscono, scuoti il telefono e tocca Annulla.</li>
+<li>Le scritte diventano grandi e blu. Scuoti il telefono una volta e tocca Annulla, così tornano verdi e arancioni.</li>
 <li>Mandati un’email di prova e guarda se Gira si vede.</li>
 </ol>
 </main>
@@ -61,8 +61,8 @@ function disegna() {
   const mail = mia ? esc($('indirizzo').value.trim() || 'nome@girafree.it') : c + '@girafree.it';
   $('firma').innerHTML = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-bottom:3px solid #f59e0b;font-family:Helvetica,Arial,sans-serif;"><tr>
 <td valign="bottom" style="padding:0 12px 0 0;"><img src="https://girafree.it/img/firma-gira.png" width="104" height="124" alt="Girafree, con Gira che fa l’occhiolino" style="display:block;border:0;width:104px;height:124px;"></td>
-<td valign="middle" style="padding:2px 0 6px 4px;font-size:13px;line-height:19px;">
-<b style="font-size:15px;line-height:21px;">${nome}</b><br>${sotto}${link('mailto:' + mail, mail)}<br>${link('https://girafree.it', 'girafree.it')}<br>${link('https://www.instagram.com/girafreeapp/', 'Instagram')} · ${link('https://www.tiktok.com/@girafreeapp', 'TikTok')} · ${link('https://www.facebook.com/share/1Ro4khP7tN/', 'Facebook')}<br><i>Gira libero, mangia senza glutine.</i></td></tr></table>`;
+<td valign="middle" style="padding:2px 0 6px 4px;color:#ba5a0b;font-size:13px;line-height:19px;">
+<b style="font-size:15px;line-height:21px;color:#ba5a0b;">${nome}</b><br>${sotto}${link('mailto:' + mail, mail)}<br>${link('https://girafree.it', 'girafree.it')}<br>${link('https://www.instagram.com/girafreeapp/', 'Instagram')} · ${link('https://www.tiktok.com/@girafreeapp', 'TikTok')} · ${link('https://www.facebook.com/share/1Ro4khP7tN/', 'Facebook')}<br><i style="color:#ba5a0b;">Gira libero, mangia senza glutine.</i></td></tr></table>`;
   $('esito').textContent = '';
 }
 // Copia dalla selezione, come farebbe una persona a mano: così restano immagine e colori.
