@@ -85,3 +85,8 @@ h1+.riquadro{margin-top:14px}
 .frecce{display:flex;flex-direction:column;gap:4px}
 .frecce button{width:44px;height:42px;border-radius:12px;border:2px solid #e6d6bb;background:#fff;font:inherit;font-weight:700;font-size:19px;color:var(--cacao);cursor:pointer}
 .frecce button:disabled{opacity:.3;cursor:default}
+.ordine li.rotto{flex-wrap:wrap}
+.ordine li.rotto .apri{flex:1 1 0}
+.stacco{flex:0 0 100%;display:flex;align-items:flex-start;gap:6px;background:#fdeecb;border-radius:12px;padding:8px 4px 8px 12px;margin-bottom:6px;font-size:15px;line-height:1.4}
+.stacco p{flex:1;margin:4px 0}.stacco b{display:inline}
+.chiudi{flex:0 0 44px;height:44px;margin-top:-4px;border:0;background:none;font:inherit;font-size:26px;line-height:1;color:var(--cacao);cursor:pointer}

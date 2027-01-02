@@ -91,7 +91,7 @@ async function avvia() {
 // ---------- Elenchi ----------
 const SCHEDE = [['storico', 'Storico'], ['nuovo', 'Nuovo post'], ['programmati', 'Programmati']];
 async function carica() {
-  posts = await rest('social_post?select=*,social_versioni(n,slides,fonte),social_messaggi(stato)&order=esce_at.desc.nullsfirst,created_at.desc');
+  posts = await rest('social_post?select=*,social_versioni(n,slides,fonte,fondo),social_messaggi(stato)&order=esce_at.desc.nullsfirst,created_at.desc');
   const vere = posts.map((p) => copertina(p)).filter(Boolean); await firma(vere);
 }
 const versione = (p, n = p.versione) => p.social_versioni.find((v) => v.n === n), copertina = (p) => versione(p)?.slides[0]?.jpg;
@@ -153,25 +153,49 @@ function pagNuovo() {
 }
 const claudeSpento = () => (coll.claude ? null : h('p', { class: 'nota2' }, 'Gira non riceve ancora le richieste da sola. Puoi scriverle lo stesso, le legge appena Andrea finisce il collegamento.'));
 
+// ---------- Continuità dei colori ----------
+// Colore del fondo letto ai bordi dell'immagine, sopra la barra. Stessa funzione in social-studio/studio.mjs.
+const FONDI_RGB = { savana: [245, 158, 11], crema: [255, 247, 232], verde: [46, 158, 91] };
+function coloreFondo(px, w, h) {
+  const voti = {}; let tot = 0;
+  for (const x of [0.015, 0.985]) for (let y = 0.02; y < 0.85; y += 0.04) {
+    const i = (Math.floor(y * h) * w + Math.floor(x * w)) * 4, k = Object.keys(FONDI_RGB).find((c) => Math.hypot(...FONDI_RGB[c].map((v, j) => v - px[i + j])) < 45); tot++; if (k) voti[k] = (voti[k] || 0) + 1;
+  }
+  return Object.keys(voti).find((k) => voti[k] / tot >= 0.75) || 'altro';
+}
+const GIRO = ['savana', 'crema', 'verde'], dopo = (c) => GIRO[(GIRO.indexOf(c) + 1) % 3];
+let chiuse = new Set();
+// Segue l'ordine in cui i post escono su Instagram. Dopo uno sbaglio vale sia ripartire dal colore uscito sia tenere il posto nella riga, così un errore non ne trascina altri.
+function stacchi(lista) {
+  const fuori = new Map(); let ammessi = null, atteso = null;
+  lista.forEach((p, i) => {
+    const c = versione(p)?.fondo, ok = !c || !ammessi || ammessi.includes(c);
+    if (!ok && !['pubblicato', 'in_uscita'].includes(p.stato)) fuori.set(p.id, { riga: Math.floor(i / 3), atteso, colore: c });
+    const noto = GIRO.includes(c); atteso = ok && noto ? c : atteso || (noto ? c : 'savana'); ammessi = [...new Set([dopo(atteso), ...(noto ? [dopo(c)] : [])])]; atteso = dopo(atteso);
+  });
+  return fuori;
+}
+
 // ---------- Programmati, con l'ordine da cambiare ----------
 let trascina = null;
 function programmati() {
   const l = posts.filter((p) => ['programmato', 'in_uscita'].includes(p.stato)).sort((a, b) => new Date(a.esce_at) - new Date(b.esce_at) || (a.id < b.id ? -1 : 1));
   if (!l.length) return h('p', { class: 'sotto' }, 'Nessun post programmato.');
+  let aggiorna = () => {};
   const mobile = (p) => p.stato === 'programmato' && new Date(p.esce_at) > Date.now() + 12e4, ore = l.filter(mobile).map((p) => p.esce_at), ol = h('ol', { class: 'ordine' });
   const ids = () => [...ol.querySelectorAll('li[data-id]')].map((x) => x.dataset.id), prima = l.filter(mobile).map((p) => p.id);
   const orari = () => ol.querySelectorAll('li[data-id]').forEach((li, i, t) => { li.querySelector('small').textContent = data(ore[i]); li.querySelector('.su').disabled = i === 0; li.querySelector('.giu').disabled = i === t.length - 1; });
   const salva = async () => {
     const nuovo = ids(); if (nuovo.join() === prima.join()) return;
-    ol.classList.add('salva'); try { await rpc('social_riordina', { q_ids: nuovo }); prima.splice(0, prima.length, ...nuovo); const t = {}; nuovo.forEach((id, i) => { t[id] = ore[i]; }); posts.forEach((p) => { if (t[p.id]) p.esce_at = t[p.id]; }); avviso('Ordine cambiato.'); }
+    ol.classList.add('salva'); try { await rpc('social_riordina', { q_ids: nuovo }); prima.splice(0, prima.length, ...nuovo); const t = {}; nuovo.forEach((id, i) => { t[id] = ore[i]; }); posts.forEach((p) => { if (t[p.id]) p.esce_at = t[p.id]; }); aggiorna(); avviso('Ordine cambiato.'); }
     catch (e) { await vai(); throw e; } finally { ol.classList.remove('salva'); }
   };
   const sposta = (li, su) => async () => { const v = su ? li.previousElementSibling : li.nextElementSibling; if (!v?.dataset.id) return; if (su) v.before(li); else v.after(li); orari(); const b = li.querySelector(su ? '.su' : '.giu'); (b.disabled ? li.querySelector(su ? '.giu' : '.su') : b).focus(); await salva(); };
   const occupato = (f) => async () => { if (ol.classList.contains('salva')) return; try { await f(); } catch (e) { avviso(spiega(e), true); } };
   for (const p of l) {
     const apri = h('button', { type: 'button', class: 'apri', onclick: () => { location.hash = `post/${p.id}`; } }, copertina(p) ? h('img', { src: ind(copertina(p)), alt: '', draggable: false }) : null, h('span', {}, h('b', {}, p.titolo), h('small', {}, p.stato === 'in_uscita' ? 'Sta uscendo adesso' : data(p.esce_at))));
-    if (!mobile(p) || ore.length < 2) { ol.append(h('li', {}, apri)); continue; }
-    const li = h('li', { 'data-id': p.id }), presa = h('span', { class: 'presa', title: 'Trascina per spostare', 'aria-hidden': 'true' }, '⠿');
+    if (!mobile(p) || ore.length < 2) { ol.append(h('li', { 'data-post': p.id }, apri)); continue; }
+    const li = h('li', { 'data-id': p.id, 'data-post': p.id }), presa = h('span', { class: 'presa', title: 'Trascina per spostare', 'aria-hidden': 'true' }, '⠿');
     li.append(presa, apri, h('span', { class: 'frecce' }, h('button', { type: 'button', class: 'su', 'aria-label': `Sposta prima ${p.titolo}`, onclick: occupato(sposta(li, true)) }, '↑'), h('button', { type: 'button', class: 'giu', 'aria-label': `Sposta dopo ${p.titolo}`, onclick: occupato(sposta(li, false)) }, '↓')));
     presa.addEventListener('pointerdown', (e) => { if (ol.classList.contains('salva') || trascina || e.button) return; e.preventDefault(); trascina = li; li.classList.add('su-mano'); presa.setPointerCapture(e.pointerId); });
     presa.addEventListener('pointermove', (e) => {
@@ -185,7 +209,19 @@ function programmati() {
     const fine = occupato(async () => { if (trascina !== li) return; trascina = null; li.classList.remove('su-mano'); await salva(); });
     presa.addEventListener('pointerup', fine); presa.addEventListener('pointercancel', fine); ol.append(li);
   }
-  if (ore.length > 1) orari(); return ol;
+  if (ore.length > 1) orari();
+  // un avviso per riga da 3, sul primo post fuori posto
+  const avvisi = () => {
+    ol.querySelectorAll('.stacco').forEach((x) => x.remove()); ol.querySelectorAll('li.rotto').forEach((x) => x.classList.remove('rotto'));
+    const fila = posts.filter((p) => ['pubblicato', 'in_uscita', 'programmato'].includes(p.stato) && p.canali.includes('instagram')).sort((a, b) => new Date(a.esce_at) - new Date(b.esce_at) || (a.id < b.id ? -1 : 1)), viste = new Set(chiuse);
+    for (const [id, s] of stacchi(fila)) {
+      if (viste.has(s.riga)) continue; viste.add(s.riga); const li = ol.querySelector(`li[data-post="${id}"]`); if (!li) continue;
+      const x = h('button', { type: 'button', class: 'chiudi', 'aria-label': 'Chiudi l’avviso' }, '×');
+      x.addEventListener('click', fai(x, async () => { await rpc('social_riga_chiudi', { q_riga: s.riga }); chiuse.add(s.riga); avvisi(); }));
+      li.classList.add('rotto'); li.prepend(h('div', { class: 'stacco', role: 'note' }, h('p', {}, h('b', {}, 'Attenzione, la continuità di colori non è rispettata.'), ` Cambia lo sfondo o crea altri post per risolvere il problema. Qui andrebbe ${s.atteso}${s.colore === 'altro' ? '' : ` e invece è ${s.colore}`}.`), x));
+    }
+  };
+  aggiorna = avvisi; avvisi(); return ol;
 }
 
 // ---------- Un post ----------
@@ -269,18 +305,18 @@ function editor(p, messaggi, rimaste) {
 const testa = (p) => h('div', {}, h('button', { type: 'button', class: 'link', onclick: () => { location.hash = p.stato === 'pubblicato' ? 'storico' : p.stato === 'programmato' ? 'programmati' : 'nuovo'; } }, 'Torna all’elenco'), h('h1', {}, p.titolo), h('p', { class: 'sotto' }, stato(p)));
 async function caricaFile(p, file) {
   file.sort((a, b) => a.name.localeCompare(b.name, 'it', { numeric: true })); if (file.length > 10) throw new Error('Al massimo 10 immagini per post.');
-  const slides = []; let forma = 0;
+  const slides = []; let forma = 0, fondo = null;
   for (const f of file) {
     const svg = f.type === 'image/svg+xml'; if (!svg && !['image/png', 'image/jpeg'].includes(f.type)) throw new Error(`“${f.name}” non va bene. Esportalo in PNG, JPG o SVG.`);
     if (f.size > 15e6) throw new Error(`“${f.name}” pesa troppo, il massimo è 15 MB.`);
     const im = new Image(), u = URL.createObjectURL(f); im.src = u; try { await im.decode(); } catch { throw new Error(`Non riesco a leggere “${f.name}”.`); }
     const r = im.naturalWidth / im.naturalHeight; if (!(r >= 0.795 && r <= 1.92)) throw new Error(`“${f.name}” ha una forma che Instagram taglia. Usa 1080 × 1350.`);
     if (forma && Math.abs(r - forma) > 0.01) throw new Error('Le immagini di un carosello devono avere tutte la stessa forma.'); forma = r;
-    const w = svg ? 1080 : Math.min(1440, im.naturalWidth), c = h('canvas', { width: w, height: Math.round(w / r) }), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    const w = svg ? 1080 : Math.min(1440, im.naturalWidth), c = h('canvas', { width: w, height: Math.round(w / r) }), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); fondo ??= coloreFondo(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
     const jpg = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.94)), k = `${p.id}/${crypto.randomUUID()}`, su = async (n, b, t) => { await api(`/storage/v1/object/social/${n}`, 'POST', b, { 'Content-Type': t }); return n; };
     const s = { jpg: await su(`${k}.jpg`, jpg, 'image/jpeg') }; if (svg) s.svg = await su(`${k}.svg`, f, 'image/svg+xml'); slides.push(s);
   }
-  await rpc('social_carica', { q_post: p.id, q_slides: slides });
+  await rpc('social_carica', { q_post: p.id, q_slides: slides, q_fondo: fondo });
 }
 
 // ---------- Collegamenti (solo Andrea) ----------
@@ -313,7 +349,7 @@ async function vai(silenzioso) {
     } else {
       aperto = null; attesa = posts.some(lavora) || posts.some((p) => p.stato === 'in_uscita');
       if (dove === 'storico') dentro = [h('h1', {}, 'Storico'), h('p', { class: 'sotto' }, 'I post già usciti, dal più recente.'), griglia(posts.filter((p) => p.stato === 'pubblicato'), 'Ancora nessun post uscito.')];
-      else if (dove === 'programmati') dentro = silenzioso && trascina ? null : [h('h1', {}, 'Programmati'), h('p', { class: 'sotto' }, 'Escono da soli all’ora scelta. Sposta un post per cambiare l’ordine, i giorni restano gli stessi.'), programmati()];
+      else if (dove === 'programmati') dentro = silenzioso && trascina ? null : (chiuse = new Set(await rpc('social_righe_chiuse'))) && [h('h1', {}, 'Programmati'), h('p', { class: 'sotto' }, 'Escono da soli all’ora scelta. Sposta un post per cambiare l’ordine, i giorni restano gli stessi.'), programmati()];
       else if (dove === 'collegamenti' && io.titolare) { if (silenzioso) return; dentro = pagCollegamenti(); }
       else { attivo = 'nuovo'; if (silenzioso && $('titolo') && inScrittura()) dentro = null; else dentro = pagNuovo(); }
       if (dentro) main.replaceChildren(...dentro.flat().filter(Boolean));
